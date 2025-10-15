@@ -1,0 +1,126 @@
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #3fe6e659;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.wheel-container-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding: 20px;
+    background-color: rgb(87, 87, 87);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+#wheel-container {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #eee;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px;
+}
+
+#fortune-wheel {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    transition: transform 6s cubic-bezier(0.2, 0.8, 0.4, 1); /* Curva de desaceleración */
+}
+
+.segment {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #d4d110;
+    overflow: hidden; /* Muy importante para que el texto no se salga del sector */
+    background-color: var(--segment-color); /* Establecer color aquí para que clip-path funcione bien */
+    /* clip-path se definirá en JS */
+}
+
+/* Colores de ejemplo para los segmentos (se pueden mantener o ajustar) */
+.segment.prize { background-color: #4CAF50; } /* Verde */
+.segment.penalty { background-color: #F44336; } /* Rojo */
+.segment.bonus { background-color: #2196F3; } /* Azul */
+.segment.wildcard { background-color: #FFC107; } /* Amarillo */
+
+
+.segment-text {
+    position: absolute;
+    color: white; /* Blanco para mejor contraste */
+    font-size: 0.9em; /* ¡Tamaño de fuente reducido para que quepa mejor! */
+    font-weight: bold;
+    text-align: center;
+    white-space: normal; /* Permitir que el texto se ajuste a varias líneas */
+    word-wrap: break-word; /* Romper palabras largas */
+    overflow-wrap: break-word; /* Para mayor compatibilidad */
+    max-width: 70%; /* Limitar el ancho del texto para que no se salga de los lados */
+    line-height: 1.2; /* Espaciado de línea */
+    z-index: 2; 
+    pointer-events: none;
+    /* transform-origin: center; Ya no es necesario aquí, se maneja con translate(-50%, -50%) */
+    /* La rotación y translación se harán en JS */
+    /* Para depuración: background-color: rgba(0,0,0,0.3); */ 
+}
+
+/*Spinner/indicador */
+.spinner {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 30px solid #333;
+    z-index: 10;
+}
+
+#spin-button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: rgb(81, 79, 194);
+    background-color: #FF5722;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+#spin-button:hover {
+    background-color: #E64A19;
+    transform: translateY(-2px);
+}
+
+#spin-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+#result {
+    margin-top: 30px;
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+}

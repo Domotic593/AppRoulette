@@ -1,12 +1,19 @@
+/* style.css - Versión Mejorada */
+* {
+    box-sizing: border-box;
+}
+
 body {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background-color: #5d6666bb;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: 'Arial', sans-serif;
     overflow: hidden;
+    touch-action: manipulation;
+    padding: 10px;
 }
 
 .wheel-container-wrapper {
@@ -14,21 +21,32 @@ body {
     flex-direction: column;
     align-items: center;
     position: relative;
-    padding: 20px;
-    background-color: rgb(109, 90, 90);
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 2);
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    max-width: 95vmin;
+    width: 100%;
 }
 
 #wheel-container {
     position: relative;
-    width: 800px;
-    height: 600px;
+    width: 80vmin;
+    height: 80vmin;
+    max-width: 500px;
+    max-height: 500px;
     border-radius: 50%;
-    overflow: hidden;
-    background-color: #252525;
-    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
-    margin-bottom: 10px;
+    background: radial-gradient(circle at center, #2c3e50 0%, #1a1a1a 100%);
+    box-shadow: 
+        inset 0 0 50px rgba(0, 0, 0, 0.8),
+        0 0 0 4px #34495e,
+        0 0 20px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+    overflow: visible;
 }
 
 #fortune-wheel {
@@ -36,7 +54,8 @@ body {
     width: 100%;
     height: 100%;
     transform-origin: center;
-    transition: transform 6s cubic-bezier(0.2, 0.8, 0.4, 1); /* Curva de desaceleración */
+    transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1);
+    border-radius: 50%;
 }
 
 .segment {
@@ -48,79 +67,339 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid #ebfc03;
-    overflow: hidden; /* Muy importante para que el texto no se salga del sector */
-    background-color: var(--segment-color); /* Establecer color aquí para que clip-path funcione bien */
-    /* clip-path se definirá en JS */
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+    background-color: var(--segment-color);
+    transition: all 0.3s ease;
 }
 
-/* Colores de ejemplo para los segmentos (se pueden mantener o ajustar) */
-.segment.prize { background-color: #4CAF50; } /* Verde */
-.segment.penalty { background-color: #F44336; } /* Rojo */
-.segment.bonus { background-color: #2196F3; } /* Azul */
-.segment.wildcard { background-color: #FFC107; } /* Amarillo */
+/* Colores mejorados para los segmentos */
+.segment.prize { 
+    background: linear-gradient(45deg, #4CAF50, #45a049);
+    border-color: #388E3C;
+}
 
+.segment.penalty { 
+    background: linear-gradient(45deg, #F44336, #d32f2f);
+    border-color: #C62828;
+}
+
+.segment.bonus { 
+    background: linear-gradient(45deg, #2196F3, #1976D2);
+    border-color: #1565C0;
+}
+
+.segment.wildcard { 
+    background: linear-gradient(45deg, #FFC107, #FFA000);
+    border-color: #FF8F00;
+}
+
+/* Efecto hover para desktop */
+@media (hover: hover) {
+    .segment:hover {
+        filter: brightness(1.2);
+        transform: scale(1.02);
+        z-index: 5;
+    }
+}
 
 .segment-text {
     position: absolute;
-    color: white; /* Blanco para mejor contraste */
-    font-size: 0.9em; /* ¡Tamaño de fuente reducido para que quepa mejor! */
+    color: white;
+    font-size: 1.1vmin;
     font-weight: bold;
     text-align: center;
-    white-space: normal; /* Permitir que el texto se ajuste a varias líneas */
-    word-wrap: break-word; /* Romper palabras largas */
-    overflow-wrap: break-word; /* Para mayor compatibilidad */
-    max-width: 70%; /* Limitar el ancho del texto para que no se salga de los lados */
-    line-height: 1.2; /* Espaciado de línea */
-    z-index: 2; 
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 35%;
+    line-height: 1.3;
+    z-index: 2;
     pointer-events: none;
-    /* transform-origin: center; Ya no es necesario aquí, se maneja con translate(-50%, -50%) */
-    /* La rotación y translación se harán en JS */
-    /* Para depuración: background-color: rgba(0,0,0,0.3); */ 
+    text-shadow: 
+        1px 1px 2px rgba(0, 0, 0, 0.8),
+        -1px -1px 2px rgba(0, 0, 0, 0.5);
+    padding: 2px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
 }
 
-/*Spinner/indicador */
+/* Spinner/indicador mejorado */
 .spinner {
     position: absolute;
-    top: 0;
+    top: -15px;
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 15px solid transparent;
-    border-right: 15px solid transparent;
-    border-top: 30px solid #333;
-    z-index: 10;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid #e74c3c;
+    z-index: 100;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+
+.spinner::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    background: #e74c3c;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 #spin-button {
-    margin-top: 20px;
-    padding: 15px 30px;
-    font-size: 1.5em;
+    margin-top: 25px;
+    padding: 18px 40px;
+    font-size: 1.4em;
     font-weight: bold;
-    color: rgb(81, 79, 194);
-    background-color: #FF5722;
+    color: white;
+    background: linear-gradient(145deg, #e74c3c, #c0392b);
     border: none;
-    border-radius: 30px;
+    border-radius: 50px;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    transition: background-color 0.3s ease, transform 0.1s ease;
+    box-shadow: 
+        0 6px 20px rgba(231, 76, 60, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    min-height: 60px;
+    min-width: 160px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 #spin-button:hover {
-    background-color: #E64A19;
-    transform: translateY(-2px);
+    background: linear-gradient(145deg, #c0392b, #a93226);
+    transform: translateY(-3px);
+    box-shadow: 
+        0 8px 25px rgba(231, 76, 60, 0.5),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
 
 #spin-button:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+    box-shadow: 
+        0 3px 10px rgba(231, 76, 60, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+#spin-button:disabled {
+    background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 3px 10px rgba(149, 165, 166, 0.4);
+    opacity: 0.7;
 }
 
 #result {
-    margin-top: 30px;
-    font-size: 1.8em;
+    margin-top: 25px;
+    font-size: 1.6em;
     font-weight: bold;
-    color: #333;
     text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 25px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Estados de resultado por tipo */
+#result.prize { 
+    color: #27ae60;
+    background: rgba(39, 174, 96, 0.1);
+    border: 2px solid #27ae60;
+}
+
+#result.penalty { 
+    color: #e74c3c;
+    background: rgba(231, 76, 60, 0.1);
+    border: 2px solid #e74c3c;
+}
+
+#result.bonus { 
+    color: #3498db;
+    background: rgba(52, 152, 219, 0.1);
+    border: 2px solid #3498db;
+}
+
+#result.wildcard { 
+    color: #f39c12;
+    background: rgba(243, 156, 18, 0.1);
+    border: 2px solid #f39c12;
+}
+
+/* Efecto de giro activo */
+.wheel-spinning {
+    animation: wheelGlow 2s infinite alternate;
+}
+
+@keyframes wheelGlow {
+    0% {
+        box-shadow: 
+            inset 0 0 50px rgba(0, 0, 0, 0.8),
+            0 0 0 4px #34495e,
+            0 0 20px rgba(0, 0, 0, 0.5);
+    }
+    100% {
+        box-shadow: 
+            inset 0 0 50px rgba(0, 0, 0, 0.8),
+            0 0 0 4px #34495e,
+            0 0 30px rgba(52, 152, 219, 0.8);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    body {
+        padding: 5px;
+        min-height: 100dvh; /* Usar dynamic viewport height en móviles */
+    }
+    
+    .wheel-container-wrapper {
+        padding: 20px 15px;
+        border-radius: 15px;
+    }
+    
+    #wheel-container {
+        width: 90vmin;
+        height: 90vmin;
+        margin-bottom: 15px;
+    }
+    
+    .segment-text {
+        font-size: 1.8vmin;
+        max-width: 40%;
+    }
+    
+    #spin-button {
+        padding: 16px 32px;
+        font-size: 1.2em;
+        min-height: 54px;
+        min-width: 140px;
+        margin-top: 20px;
+    }
+    
+    #result {
+        font-size: 1.3em;
+        margin-top: 20px;
+        padding: 12px 20px;
+        min-height: 50px;
+    }
+    
+    .spinner {
+        border-left: 16px solid transparent;
+        border-right: 16px solid transparent;
+        border-top: 32px solid #e74c3c;
+        top: -12px;
+    }
+    
+    .spinner::after {
+        top: -32px;
+        left: -8px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .wheel-container-wrapper {
+        padding: 15px 10px;
+    }
+    
+    #wheel-container {
+        width: 95vmin;
+        height: 95vmin;
+    }
+    
+    .segment-text {
+        font-size: 2vmin;
+        max-width: 45%;
+        line-height: 1.2;
+    }
+    
+    #spin-button {
+        padding: 14px 28px;
+        font-size: 1.1em;
+        min-height: 48px;
+        min-width: 120px;
+        margin-top: 15px;
+    }
+    
+    #result {
+        font-size: 1.1em;
+        margin-top: 15px;
+        padding: 10px 15px;
+        min-height: 45px;
+    }
+    
+    .spinner {
+        border-left: 14px solid transparent;
+        border-right: 14px solid transparent;
+        border-top: 28px solid #e74c3c;
+        top: -10px;
+    }
+    
+    .spinner::after {
+        top: -28px;
+        left: -7px;
+        width: 14px;
+        height: 14px;
+    }
+}
+
+/* Soporte para orientación landscape en móviles */
+@media (max-height: 600px) and (orientation: landscape) {
+    body {
+        padding: 5px;
+        min-height: auto;
+    }
+    
+    .wheel-container-wrapper {
+        flex-direction: row;
+        gap: 20px;
+        padding: 15px;
+        max-width: 95vw;
+    }
+    
+    #wheel-container {
+        width: 60vmin;
+        height: 60vmin;
+        margin-bottom: 0;
+    }
+    
+    #spin-button {
+        margin-top: 0;
+    }
+}
+
+/* Mejoras de accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+    #fortune-wheel {
+        transition: transform 2s linear;
+    }
+    
+    .wheel-spinning {
+        animation: none;
+    }
+}
+
+/* Modo oscuro del sistema */
+@media (prefers-color-scheme: dark) {
+    .wheel-container-wrapper {
+        background: rgba(40, 40, 40, 0.95);
+    }
+    
+    #result {
+        background: rgba(60, 60, 60, 0.9);
+        color: #ecf0f1;
+    }
 }

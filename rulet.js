@@ -1,8 +1,11 @@
+// rulet.js - Versión Mejorada
 document.addEventListener('DOMContentLoaded', () => {
     const fortuneWheel = document.getElementById('fortune-wheel');
     const spinButton = document.getElementById('spin-button');
     const resultDisplay = document.getElementById('result');
+    const wheelContainer = document.getElementById('wheel-container');
 
+    // Configuración de premios
     const prizes = [
         "Premio Mayor", "Viaje a la Playa", "Tarjeta Regalo ($50)", "Descuento del 20%",
         "Entradas al Cine", "Café Gratis", "Libro a Elegir", "Acceso VIP"
@@ -26,6 +29,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const numSegments = allItems.length;
     const segmentAngle = 360 / numSegments;
+    
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    // Colores para los segmentos
+    const segmentColors = {
+        'prize': ['#4CAF50', '#45a049'],
+        'penalty': ['#F44336', '#d32f2f'],
+        'bonus': ['#2196F3', '#1976D2'],
+        'wildcard': ['#FFC107', '#FFA000']
+    };
+
+    // Colores para resultados
+    const resultColors = {
+        'prize': '#27ae60',
+        'penalty': '#e74c3c',
+        'bonus': '#3498db',
+        'wildcard': '#f39c12'
+    };
 
     const createWheelSegments = () => {
         fortuneWheel.innerHTML = '';
@@ -46,14 +68,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const centerX = 50;
             const centerY = 50;
-            const radius = 50; // en %
+            const radius = 50;
 
             // Calcular los puntos del polígono para el clip-path
-            let clipPathPoints = [`${centerX}% ${centerY}%`]; // Empezar desde el centro
-            // Añadir los puntos del arco
-            // Siempre se calcula en sentido horario desde la parte superior (0 grados en CSS es arriba)
-            // Agrega puntos intermedios si el ángulo es grande para una mejor interpolación
-            const numArcPoints = Math.max(2, Math.ceil(segmentAngle / 10)); // Al menos 2 puntos, uno por cada 10 grados
+            let clipPathPoints = [`${centerX}% ${centerY}%`];
+            const numArcPoints = Math.max(2, Math.ceil(segmentAngle / 10));
+            
             for (let i = 0; i <= numArcPoints; i++) {
                 const currentAngle = startAngle + (segmentAngle / numArcPoints) * i;
                 clipPathPoints.push(getPointInCircle(currentAngle, radius, centerX, centerY));
@@ -61,6 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             segment.style.clipPath = `polygon(${clipPathPoints.join(',')})`;
             
+            // Aplicar gradiente de color
+            const colors = segmentColors[item.type];
+            segment.style.background = `linear-gradient(45deg, ${colors[0]}, ${colors[1]})`;
+
             // Añadir el texto
             const segmentText = document.createElement('div');
             segmentText.classList.add('segment-text');
@@ -68,25 +92,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Calcular la rotación y posición del texto
             const textCenterAngle = startAngle + (segmentAngle / 2);
+            const textRadiusOffset = 35;
             
-            // Posicionar el texto a aproximadamente 60-70% del radio desde el centro
-            const textRadiusOffset = 35; // % del radio, ajusta este valor para mover el texto
-            
-            // Coordenadas del punto donde se colocará el centro del texto
             const textX = centerX + textRadiusOffset * Math.cos((textCenterAngle - 90) * Math.PI / 180);
             const textY = centerY + textRadiusOffset * Math.sin((textCenterAngle - 90) * Math.PI / 180);
-
-            // Rotar el texto. Queremos que el texto esté horizontal respecto al segmento.
-            // Para que el texto quede legible y "derecho" dentro de su segmento.
-            // La rotación para el texto debe ser `textCenterAngle`.
-            // Luego, ajustamos con -90 grados para que la base del texto esté hacia el centro de la ruleta
-            // o 0 grados para que quede horizontal si el segmento estuviera arriba.
-            // La rotación final es el ángulo del centro del segmento - 90 grados.
-            const textRotationAdjusted = textCenterAngle + 90; 
-            // Para que quede en el sentido de la lectura de la ruleta (horizontal), en lugar de rotado "radial"
-            // Por ejemplo, si el segmento está en 90 grados (derecha), el texto debería girar +90 grados para estar horizontal.
-            // Si el segmento está en 180 (abajo), el texto debería girar +180 grados para estar horizontal.
-            // Esto se logra directamente usando el ángulo central +90.
+            const textRotationAdjusted = textCenterAngle + 90;
 
             segmentText.style.left = `${textX}%`;
             segmentText.style.top = `${textY}%`;
@@ -97,45 +107,208 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    let isSpinning = false;
-
     const spinWheel = () => {
         if (isSpinning) return;
+        
         isSpinning = true;
-
+        spinButton.disabled = true;
+        spinButton.style.opacity = '0.7';
+        
+        // Efecto visual de giro
+        wheelContainer.classList.add('wheel-spinning');
         resultDisplay.textContent = '¡Girando...!';
+        resultDisplay.className = '';
+        resultDisplay.style.color = '#FF9800';
 
+        // Calcular resultado
         const fullRotations = Math.floor(Math.random() * 5) + 5;
         const winningSegmentIndex = Math.floor(Math.random() * numSegments);
         const randomOffset = Math.random() * (segmentAngle - 10) + 5;
         const targetAngle = winningSegmentIndex * segmentAngle + randomOffset;
         
         const totalRotation = fullRotations * 360 + (360 - targetAngle);
+        currentRotation += totalRotation;
 
-        fortuneWheel.style.transition = 'transform 6s cubic-bezier(0.2, 0.8, 0.4, 1)';
-        fortuneWheel.style.transform = `rotate(${totalRotation}deg)`;
+        // Resetear transición para animación suave
+        fortuneWheel.style.transition = 'none';
+        fortuneWheel.style.transform = `rotate(${currentRotation - totalRotation}deg)`;
+        
+        // Forzar reflow del navegador
+        void fortuneWheel.offsetWidth;
+        
+        // Aplicar nueva animación
+        fortuneWheel.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.2, 1)';
+        fortuneWheel.style.transform = `rotate(${currentRotation}deg)`;
 
-        fortuneWheel.addEventListener('transitionend', () => {
-            isSpinning = false;
-            fortuneWheel.style.transition = 'none';
-            fortuneWheel.style.transform = `rotate(${totalRotation % 360}deg)`;
+        // Sonido de giro (opcional)
+        playSpinSound();
 
+        // Timer para mostrar resultado progresivo
+        setTimeout(() => {
             const wonItem = allItems[winningSegmentIndex];
-            resultDisplay.textContent = `¡Has ganado: ${wonItem.text} (${wonItem.type.toUpperCase()})!`;
-
-            if (wonItem.type === 'prize') {
-                console.log(`¡Felicidades por tu premio: ${wonItem.text}!`);
-            } else if (wonItem.type === 'penalty') {
-                console.log(`¡Oh no! Una penalización: ${wonItem.text}`);
-            } else if (wonItem.type === 'bonus') {
-                console.log(`¡Genial! Un bono: ${wonItem.text}`);
-            } else if (wonItem.type === 'wildcard') {
-                console.log(`¡Sorpresa con el comodín: ${wonItem.text}!`);
-            }
-
-        }, { once: true });
+            showResult(wonItem);
+        }, 3500);
     };
 
+    const showResult = (wonItem) => {
+        resultDisplay.textContent = `¡${wonItem.text}!`;
+        resultDisplay.style.color = resultColors[wonItem.type];
+        resultDisplay.classList.add(wonItem.type);
+
+        // Efectos especiales según tipo
+        switch(wonItem.type) {
+            case 'prize':
+                console.log(`🎉 ¡Felicidades! Premio: ${wonItem.text}`);
+                playWinSound();
+                break;
+            case 'penalty':
+                console.log(`⚠️ Penalización: ${wonItem.text}`);
+                playLoseSound();
+                break;
+            case 'bonus':
+                console.log(`✨ Bono activado: ${wonItem.text}`);
+                playBonusSound();
+                break;
+            case 'wildcard':
+                console.log(`🎴 Comodín: ${wonItem.text}`);
+                playWildcardSound();
+                break;
+        }
+
+        // Resetear estado
+        setTimeout(() => {
+            isSpinning = false;
+            spinButton.disabled = false;
+            spinButton.style.opacity = '1';
+            wheelContainer.classList.remove('wheel-spinning');
+        }, 1000);
+    };
+
+    // Sistema de sonidos (opcional)
+    const playSpinSound = () => {
+        // Simular sonido de giro
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 4);
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 4);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 4);
+        } catch (e) {
+            console.log('Audio no soportado');
+        }
+    };
+
+    const playWinSound = () => {
+        // Efecto de sonido para ganar
+        console.log('🔊 Sonido de victoria');
+    };
+
+    const playLoseSound = () => {
+        // Efecto de sonido para perder
+        console.log('🔊 Sonido de penalización');
+    };
+
+    const playBonusSound = () => {
+        // Efecto de sonido para bonus
+        console.log('🔊 Sonido de bono');
+    };
+
+    const playWildcardSound = () => {
+        // Efecto de sonido para comodín
+        console.log('🔊 Sonido de comodín');
+    };
+
+    // Soporte para gestos táctiles
+    let touchStartY = 0;
+    let touchStartTime = 0;
+
+    fortuneWheel.addEventListener('touchstart', (e) => {
+        if (isSpinning) return;
+        
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+        e.preventDefault();
+    });
+
+    fortuneWheel.addEventListener('touchend', (e) => {
+        if (isSpinning) return;
+        
+        const touchEndY = e.changedTouches[0].clientY;
+        const touchDuration = Date.now() - touchStartTime;
+        const swipeDistance = touchStartY - touchEndY;
+        
+        // Girar si el deslizamiento es suficientemente rápido y largo
+        if (swipeDistance > 80 && touchDuration < 300) {
+            spinWheel();
+        }
+        e.preventDefault();
+    });
+
+    // Soporte para clic en la ruleta (alternativa al botón)
+    fortuneWheel.addEventListener('click', (e) => {
+        if (!isSpinning && e.target === fortuneWheel) {
+            spinWheel();
+        }
+    });
+
+    // Event listener para el botón
     spinButton.addEventListener('click', spinWheel);
-    createWheelSegments();
+
+    // Soporte para teclado (accesibilidad)
+    document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !isSpinning) {
+            e.preventDefault();
+            spinWheel();
+        }
+    });
+
+    // Efecto de carga inicial
+    const initializeWheel = () => {
+        fortuneWheel.style.opacity = '0';
+        createWheelSegments();
+        
+        // Animación de entrada
+        setTimeout(() => {
+            fortuneWheel.style.transition = 'opacity 1s ease';
+            fortuneWheel.style.opacity = '1';
+        }, 100);
+    };
+
+    // Inicializar
+    initializeWheel();
+
+    // Exportar funciones para uso global (opcional)
+    window.ruleta = {
+        spin: spinWheel,
+        reset: () => {
+            fortuneWheel.style.transition = 'none';
+            fortuneWheel.style.transform = 'rotate(0deg)';
+            currentRotation = 0;
+            resultDisplay.textContent = '';
+            resultDisplay.className = '';
+        },
+        getStatus: () => ({
+            isSpinning,
+            currentRotation,
+            segments: allItems.length
+        })
+    };
 });
+
+// Polyfill para AudioContext en navegadores antiguos
+if (!window.AudioContext && !window.webkitAudioContext) {
+    window.AudioContext = window.webkitAudioContext = class {
+        createOscillator() { return { connect: () => {}, start: () => {}, stop: () => {} }; }
+        createGain() { return { connect: () => {}, gain: { setValueAtTime: () => {} } }; }
+    };
+}
